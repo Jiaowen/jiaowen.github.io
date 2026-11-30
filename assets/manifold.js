@@ -20,8 +20,8 @@ var preview = publications.querySelector('.pub-preview');
 var previewManifold;
 publications.classList.add('has-preview');
 publications.querySelectorAll('[data-mode]').forEach(function (el) {
-  el.addEventListener('mouseenter', function () {
-    if (!window.matchMedia('(any-hover: hover)').matches) return;
+  el.addEventListener('pointerenter', function (event) {
+    if (event.pointerType !== 'mouse' || !window.matchMedia('(any-hover: hover)').matches) return;
     if (previewManifold === undefined) {
       previewManifold = createManifold(preview.querySelector('canvas'), preview, true) || null;
     }
@@ -32,8 +32,8 @@ publications.querySelectorAll('[data-mode]').forEach(function (el) {
     preview.classList.add('active');
     previewManifold(el.getAttribute('data-mode'));
   });
-  el.addEventListener('mouseleave', function () {
-    if (!previewManifold) return;
+  el.addEventListener('pointerleave', function (event) {
+    if (event.pointerType !== 'mouse' || !previewManifold) return;
     preview.classList.remove('active');
     previewManifold('home');
   });
