@@ -15,6 +15,8 @@
   <meta name="description" content="Jiaowen Yang — Research Scientist at Meta Superintelligence Labs, working on Data Strategy of LLM model training. PhD in Mathematics from USC.">
   <meta name="author" content="Jiaowen Yang">
   <link rel="canonical" href="https://jiaowen.github.io/">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 
   <!-- Open Graph -->
   <meta property="og:type" content="profile">
@@ -290,6 +292,30 @@
     .publication-authors { font-size: 0.92rem; color: var(--text-muted); margin-top: 0.2em; display: block; }
     .publication-extra { font-size: 0.88rem; color: var(--text-subtle); margin-top: 0.15em; display: block; }
 
+    .pub-preview { display: none; }
+    @media (any-hover: hover) {
+      .publications.has-preview {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(82px, 26%, 180px);
+        column-gap: 1rem;
+      }
+      .has-preview .section-title { grid-column: 1 / -1; }
+      .has-preview .pub-preview {
+        display: block;
+        visibility: hidden;
+        position: sticky;
+        top: 1rem;
+        align-self: start;
+        aspect-ratio: 1;
+        border-radius: 10px;
+        background: var(--hero-bg);
+        box-shadow: inset 0 0 0 1px #e6eefa;
+        pointer-events: none;
+      }
+      .has-preview .pub-preview.active { visibility: visible; }
+      .pub-preview canvas { display: block; width: 100%; height: 100%; }
+    }
+
     @media (max-width: 720px) {
       .hero { min-height: min(86vh, 760px); }
       .hero-inner { padding: 2.4rem 1.3rem 4rem; }
@@ -372,7 +398,7 @@
       </ul>
     </div>
 
-    <div class="section reveal">
+    <div class="section reveal publications">
       <h2 class="section-title">Publications</h2>
       <ul class="pub-list">
         <li class="pub-item" data-mode="lambda" title="Hover: the manifold sharpens into a λ-exponential family">
@@ -395,6 +421,7 @@
           <span class="publication-extra">Best Paper Award</span>
         </li>
       </ul>
+      <div class="pub-preview" aria-hidden="true"><canvas></canvas></div>
     </div>
   </div>
 
