@@ -4,7 +4,7 @@
    bumps. The glowing curves are geodesics of the induced metric,
    integrated in real time from the geodesic equation. The cursor adds a
    moving potential well, so visitors literally bend the geometry the
-   curves travel through. Hovering a publication activates a separate preview.
+   curves travel through.
    ========================================================================= */
 (function (createManifold) {
 'use strict';
@@ -13,38 +13,14 @@ var hero = document.getElementById('hero');
 var canvas = document.getElementById('manifold');
 if (!hero || !canvas || typeof THREE === 'undefined') return;
 
-if (!createManifold(canvas, hero, false)) return;
+createManifold(canvas, hero);
 
-var publications = document.querySelector('.publications');
-var preview = publications.querySelector('.pub-preview');
-var previewManifold;
-publications.classList.add('has-preview');
-publications.querySelectorAll('[data-mode]').forEach(function (el) {
-  el.addEventListener('pointerenter', function (event) {
-    if (event.pointerType !== 'mouse' || !window.matchMedia('(any-hover: hover)').matches) return;
-    if (previewManifold === undefined) {
-      previewManifold = createManifold(preview.querySelector('canvas'), preview, true) || null;
-    }
-    if (!previewManifold) {
-      publications.classList.remove('has-preview');
-      return;
-    }
-    preview.classList.add('active');
-    previewManifold(el.getAttribute('data-mode'));
-  });
-  el.addEventListener('pointerleave', function (event) {
-    if (event.pointerType !== 'mouse' || !previewManifold) return;
-    preview.classList.remove('active');
-    previewManifold('home');
-  });
-});
-
-})(function (canvas, container, isPreview) {
+})(function (canvas, container) {
 'use strict';
 
-var hint = isPreview ? null : document.getElementById('heroHint');
+var hint = document.getElementById('heroHint');
 var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var SMALL = isPreview || window.innerWidth < 720;
+var SMALL = window.innerWidth < 720;
 
 /* ---------------- config ---------------- */
 var R = 3.15;                             /* half-size of the (x,z) domain  */
@@ -69,9 +45,9 @@ renderer.outputEncoding = THREE.sRGBEncoding;
 var scene = new THREE.Scene();
 var camera = new THREE.PerspectiveCamera(40, 2, 0.1, 60);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xdde7f2, isPreview ? 0.55 : 0.7));
-var key = new THREE.DirectionalLight(0xffffff, isPreview ? 0.72 : 0.95); key.position.set(5, 9, 4);
-var fill = new THREE.DirectionalLight(0xcfe0ff, isPreview ? 0.22 : 0.3); fill.position.set(-6, 4, -5);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xdde7f2, 0.7));
+var key = new THREE.DirectionalLight(0xffffff, 0.95); key.position.set(5, 9, 4);
+var fill = new THREE.DirectionalLight(0xcfe0ff, 0.3); fill.position.set(-6, 4, -5);
 scene.add(key, fill);
 
 /* ---------------- the landscape f(x,z) ---------------- */
@@ -86,18 +62,6 @@ var MODES = {
   home: {
     amps: [1.1, 0.9, -0.7, 0.65], sigs: [1.05, 0.92, 0.85, 0.8], curv: 0,
     palette: ['#2e90fa', '#175cd3', '#7a5af8', '#16b1c8', '#6172f3', '#2e90fa', '#7a5af8']
-  },
-  lambda: {   /* λ-exponential family: sharper, peakier landscape */
-    amps: [1.35, 1.1, -0.8, 0.8], sigs: [0.62, 0.58, 0.6, 0.52], curv: 0,
-    palette: ['#0e9384', '#16b1c8', '#2ed3b7', '#099250', '#16b1c8', '#0e9384', '#2ed3b7']
-  },
-  ot: {       /* optimal transport: two hills, two wells — mass to move */
-    amps: [1.3, -1.05, 0.95, -0.85], sigs: [0.95, 0.9, 0.85, 0.82], curv: 0,
-    palette: ['#2e90fa', '#6172f3', '#7a5af8', '#9b8afb', '#175cd3', '#7a5af8', '#6172f3']
-  },
-  curvature: { /* logarithmic divergences: paint the curvature itself */
-    amps: [1.35, 1.05, -0.95, 0.85], sigs: [0.85, 0.78, 0.8, 0.72], curv: 1,
-    palette: ['#f79009', '#f04438', '#ef6820', '#f63d68', '#f79009', '#ef6820', '#f63d68']
   }
 };
 var cur = { amps: MODES.home.amps.slice(), sigs: MODES.home.sigs.slice(), curv: 0,
@@ -181,7 +145,7 @@ var gridGeo = (function () {
   return g;
 })();
 var gridLines = new THREE.LineSegments(gridGeo,
-  new THREE.LineBasicMaterial({ color: isPreview ? 0x526e95 : 0xb3c6de, transparent: true, opacity: 0.65 }));
+  new THREE.LineBasicMaterial({ color: 0xb3c6de, transparent: true, opacity: 0.65 }));
 group.add(gridLines);
 
 var CURV_NEG = new THREE.Color(0x6172f3), CURV_POS = new THREE.Color(0xf04438);
@@ -209,7 +173,6 @@ function updateSurface() {
     var h = clamp((d.f + 1.3) / 2.6, 0, 1);
     tmpC.copy(TINT_LO).lerp(TINT_HI, h);
     tmpC.lerp(TINT_LAV, clamp((z / R + 1) * 0.5, 0, 1) * 0.55);
-    if (isPreview) tmpC.lerp(cur.palette[0], 0.5 - 0.3 * h);
 
     /* the cursor darkens the surface around it, like ink soaking in */
     if (inkOn) {
@@ -363,7 +326,7 @@ function onPointer(ev) {
     if (!interacted && hint) { interacted = true; setTimeout(function () { hint.classList.remove('shown'); }, 2600); }
   }
 }
-if (!REDUCED && !isPreview) {
+if (!REDUCED) {
   container.addEventListener('pointermove', onPointer);
   container.addEventListener('pointerdown', onPointer);
   container.addEventListener('pointerleave', function () { mouse.tamp = 0; parallax.x = 0; parallax.y = 0; });
@@ -376,28 +339,18 @@ function layout() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   /* keep the surface right of the intro text on wide screens */
-  group.position.x = isPreview ? 0 : w > 900 ? 1.6 : 0.2;
+  group.position.x = w > 900 ? 1.6 : 0.2;
 }
 
 var t0 = performance.now();
 var frameId;
-function setMode(name) {
-  target = MODES[name] || MODES.home;
-  if (target === MODES.home) {
-    cancelAnimationFrame(frameId);
-    frameId = undefined;
-  } else {
-    requestFrame();
-  }
-}
-
 function requestFrame() {
   if (frameId === undefined) frameId = requestAnimationFrame(frame);
 }
 
 function frame(now) {
-  var t = isPreview && REDUCED ? 0 : (now - t0) / 1000;
-  var ease = isPreview && REDUCED ? 1 : 0.05;
+  var t = (now - t0) / 1000;
+  var ease = 0.05;
 
   /* ease all mode parameters */
   for (var i = 0; i < 4; i++) {
@@ -420,26 +373,18 @@ function frame(now) {
 
   /* slow breathing orbit + cursor parallax */
   group.rotation.y = 0.10 * Math.sin(t * 0.09);
-  if (isPreview) {
-    camera.position.set(0.7, 6.4, 10.8);
-    camera.lookAt(0, 0, 0);
-  } else {
-    camera.position.set(
-      0.6 + parallax.x * 0.55,
-      4.6 + parallax.y * 0.45 + 0.12 * Math.sin(t * 0.23),
-      8.0
-    );
-    camera.lookAt(-0.4, -0.5, 0);   /* aim low so the manifold rides high in frame */
-  }
+  camera.position.set(
+    0.6 + parallax.x * 0.55,
+    4.6 + parallax.y * 0.45 + 0.12 * Math.sin(t * 0.23),
+    8.0
+  );
+  camera.lookAt(-0.4, -0.5, 0);   /* aim low so the manifold rides high in frame */
 
   renderer.render(scene, camera);
   frameId = REDUCED ? undefined : requestAnimationFrame(frame);
 }
 
-window.addEventListener('resize', function () {
-  layout();
-  if (isPreview && REDUCED && target !== MODES.home) requestFrame();
-});
+window.addEventListener('resize', layout);
 layout();
 
 if (hint && !REDUCED) setTimeout(function () { if (!interacted) hint.classList.add('shown'); }, 2500);
@@ -448,6 +393,5 @@ if (hint && !REDUCED) setTimeout(function () { if (!interacted) hint.classList.a
 updateBumps(0);
 updateSurface();
 paintTrails();
-if (!isPreview) requestFrame();
-return setMode;
+requestFrame();
 });
